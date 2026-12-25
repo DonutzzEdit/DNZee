@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    @apply bg-surface-bg text-slate-800 font-sans antialiased;
+    margin: 0;
+    padding: 0;
+  }
+  button, input, select, textarea {
+    font-family: inherit;
+  }
+}
+
+/* Notebook paper pattern used in Study Space and Homework sheets */
+.notebook-paper {
+  background: repeating-linear-gradient(
+    #FFFEF8 0px,
+    #FFFEF8 27px,
+    #DCE6F5 27px,
+    #DCE6F5 28px
+  );
+  font-family: 'Caveat', cursive;
+  line-height: 28px;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
