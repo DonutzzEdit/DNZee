@@ -15,6 +15,8 @@ import {
   ChevronLeft,
   ChevronRight,
   ZoomIn,
+  Globe,
+  Users,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Button } from '../../components/common/Button';
@@ -92,9 +94,22 @@ export const SharedWorkDetailPage: React.FC = () => {
         {/* Header Bar */}
         <div className="p-6 md:p-8 border-b border-surface-divider">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-            <span className="px-3 py-1 rounded-lg text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-200/50">
-              {work.subject}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="px-3 py-1 rounded-lg text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-200/50">
+                {work.subject}
+              </span>
+              {work.visibility === 'group' ? (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                  <Users className="w-3.5 h-3.5" />
+                  <span>เฉพาะกลุ่ม: {work.groupName || 'เพื่อนในกลุ่ม'}</span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600">
+                  <Globe className="w-3.5 h-3.5" />
+                  <span>สาธารณะ</span>
+                </span>
+              )}
+            </div>
 
             <div className="flex items-center gap-2">
               <button
@@ -135,9 +150,17 @@ export const SharedWorkDetailPage: React.FC = () => {
 
           {/* Author row */}
           <div className="flex items-center gap-3 mt-4 text-xs md:text-sm text-slate-500">
-            <div className="w-8 h-8 rounded-full bg-brand-100 text-brand-700 font-semibold text-xs flex items-center justify-center">
-              {work.authorName.slice(0, 1)}
-            </div>
+            {work.authorAvatar ? (
+              <img
+                src={work.authorAvatar}
+                alt={work.authorName}
+                className="w-8 h-8 rounded-full object-cover border border-brand-200"
+              />
+            ) : (
+              <div className="w-8 h-8 rounded-full bg-brand-100 text-brand-700 font-semibold text-xs flex items-center justify-center">
+                {work.authorName.slice(0, 1)}
+              </div>
+            )}
             <div>
               <span className="font-semibold text-slate-800">{work.authorName}</span>
               <span> · {work.authorGrade}</span>

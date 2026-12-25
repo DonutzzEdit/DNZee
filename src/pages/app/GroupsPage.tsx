@@ -60,13 +60,13 @@ export const GroupsPage: React.FC = () => {
     setIsCreateOpen(false);
   };
 
-  const handleJoin = (e: React.FormEvent) => {
+  const handleJoin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!inviteCode.trim()) return;
     setJoinError('');
     setJoinSuccess('');
 
-    const res = joinGroupByCode(inviteCode);
+    const res = await joinGroupByCode(inviteCode);
     if (res.success) {
       setJoinSuccess(res.message);
       setTimeout(() => {
@@ -470,28 +470,8 @@ export const GroupsPage: React.FC = () => {
             </div>
           )}
 
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/60 text-xs text-slate-600 space-y-1">
-            <div className="font-semibold text-slate-700">💡 รหัสทดลองสำหรับ Demo:</div>
-            <div className="flex flex-wrap gap-2 pt-1 font-mono">
-              <span
-                onClick={() => setInviteCode('ROOM101')}
-                className="cursor-pointer px-2 py-0.5 rounded bg-white border border-slate-200 text-brand-700 font-bold hover:border-brand-400"
-              >
-                ROOM101 (กลุ่มห้องเรียน)
-              </span>
-              <span
-                onClick={() => setInviteCode('STEM01')}
-                className="cursor-pointer px-2 py-0.5 rounded bg-white border border-slate-200 text-brand-700 font-bold hover:border-brand-400"
-              >
-                STEM01 (ติววิทย์-คณิต)
-              </span>
-              <span
-                onClick={() => setInviteCode('GREEN3')}
-                className="cursor-pointer px-2 py-0.5 rounded bg-white border border-slate-200 text-brand-700 font-bold hover:border-brand-400"
-              >
-                GREEN3 (โครงงาน)
-              </span>
-            </div>
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/60 text-xs text-slate-600">
+            💡 ขอ <strong>รหัสเชิญ 6 หลัก</strong> จากเพื่อนที่สร้างกลุ่ม แล้วนำมากรอกที่นี่เพื่อเข้าร่วมกลุ่มเดียวกันได้ทันที (รองรับการใช้งานข้ามเครื่องผ่านฐานข้อมูลออนไลน์)
           </div>
 
           <div className="flex justify-end gap-2 pt-3 border-t border-surface-divider">

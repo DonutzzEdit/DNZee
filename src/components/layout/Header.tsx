@@ -136,9 +136,17 @@ export const Header: React.FC = () => {
             to="/app/profile"
             className="flex items-center gap-2 pl-1 pr-1.5 py-1 rounded-xl hover:bg-slate-100 transition-colors group"
           >
-            <div className="w-8 h-8 rounded-full bg-brand-100 text-brand-700 font-semibold text-xs flex items-center justify-center border border-brand-200 group-hover:scale-105 transition-transform">
-              {(userProfile.nickname || userProfile.name || 'DN').slice(0, 2)}
-            </div>
+            {userProfile.avatar ? (
+              <img
+                src={userProfile.avatar}
+                alt={userProfile.name || 'โปรไฟล์'}
+                className="w-8 h-8 rounded-full object-cover border border-brand-200 group-hover:scale-105 transition-transform"
+              />
+            ) : (
+              <div className="w-8 h-8 rounded-full bg-brand-100 text-brand-700 font-semibold text-xs flex items-center justify-center border border-brand-200 group-hover:scale-105 transition-transform">
+                {(userProfile.nickname || userProfile.name || 'DN').slice(0, 2)}
+              </div>
+            )}
           </Link>
         </div>
       </header>

@@ -14,15 +14,20 @@ export const LoginPage: React.FC = () => {
   const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !password.trim()) {
       setErrorMessage('กรุณากรอกอีเมลและรหัสผ่านให้ครบถ้วน');
       return;
     }
 
-    const res = loginUser(email, password);
+    setIsSubmitting(true);
+    setErrorMessage('');
+    const res = await loginUser(email, password);
+    setIsSubmitting(false);
+
     if (!res.success) {
       setErrorMessage(res.message || 'อีเมลหรือรหัสผ่านไม่ถูกต้อง');
       return;
@@ -131,8 +136,8 @@ export const LoginPage: React.FC = () => {
           </div>
 
           {/* Submit Button */}
-          <Button type="submit" variant="primary" fullWidth size="lg">
-            เข้าสู่ระบบ
+          <Button type="submit" variant="primary" fullWidth size="lg" disabled={isSubmitting}>
+            {isSubmitting ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}
           </Button>
         </form>
 

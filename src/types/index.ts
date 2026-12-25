@@ -90,6 +90,7 @@ export interface StudyWorkComment {
 
 export interface StudyWork {
   id: string;
+  userId?: string;
   title: string;
   authorName: string;
   authorGrade: string;
@@ -98,6 +99,9 @@ export interface StudyWork {
   summary: string;
   notesHandwriting: string; // Text rendered with Caveat font (optional when photos are attached)
   images?: string[]; // Uploaded photos of student work / handwritten notes
+  visibility?: 'public' | 'group'; // 'public' = ทั้งหมด, 'group' = เฉพาะเพื่อนในกลุ่ม
+  groupId?: string;
+  groupName?: string;
   explanation: string;
   helpfulCount: number;
   questionsCount: number;

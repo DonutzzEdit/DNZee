@@ -122,9 +122,17 @@ export const Sidebar: React.FC = () => {
           to="/app/profile"
           className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-50 transition-colors group"
         >
-          <div className="w-8 h-8 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-semibold text-xs border border-brand-200">
-            {(userProfile.nickname || userProfile.name || 'ฉัน').slice(0, 2)}
-          </div>
+          {userProfile.avatar ? (
+            <img
+              src={userProfile.avatar}
+              alt={userProfile.name || 'โปรไฟล์'}
+              className="w-8 h-8 rounded-full object-cover border border-brand-200 shrink-0"
+            />
+          ) : (
+            <div className="w-8 h-8 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-semibold text-xs border border-brand-200 shrink-0">
+              {(userProfile.nickname || userProfile.name || 'ฉัน').slice(0, 2)}
+            </div>
+          )}
           <div className="flex-1 min-w-0">
             <div className="text-xs font-semibold text-slate-800 truncate group-hover:text-brand-600">
               {userProfile.name || 'ยังไม่ได้ตั้งชื่อ'}

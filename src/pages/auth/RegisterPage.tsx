@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BRAND } from '../../config/brand';
 import { useApp } from '../../context/AppContext';
-import { Check, AlertCircle, Play, Eye, EyeOff } from 'lucide-react';
+import { AlertCircle, Play, Eye, EyeOff, Camera, X } from 'lucide-react';
 import { Button } from '../../components/common/Button';
+import { compressImageFile } from '../../utils/image';
 
 export const RegisterPage: React.FC = () => {
   const { registerUser, loginDemo } = useApp();
@@ -13,18 +14,33 @@ export const RegisterPage: React.FC = () => {
   const [nickname, setNickname] = useState('');
   const [school, setSchool] = useState('');
   const [grade, setGrade] = useState('');
+  const [avatar, setAvatar] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [agreedTerms, setAgreedTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const hasMinLength = password.length >= 8;
   const hasNumber = /\d/.test(password);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const compressed = await compressImageFile(file, 320, 0.8);
+      setAvatar(compressed);
+    } catch {
+      setErrors((prev) => ({ ...prev, form: 'ไม่สามารถอัปโหลดรูปโปรไฟล์ได้ กรุณาเลือกไฟล์รูปภาพ' }));
+    }
+    if (avatarInputRef.current) avatarInputRef.current.value = '';
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const newErrors: Record<string, string> = {};
 
@@ -58,14 +74,15 @@ export const RegisterPage: React.FC = () => {
       return;
     }
 
-    // Register user with their custom nickname, school, and grade
-    const result = registerUser(fullName, email, nickname, school, grade, password);
+    setIsSubmitting(true);
+    const result = await registerUser(fullName, email, nickname, school, grade, password, avatar);
+    setIsSubmitting(false);
+
     if (!result.success) {
       setErrors({ form: result.message || 'เกิดข้อผิดพลาดในการสมัครสมาชิก' });
       return;
     }
 
-    // Go directly to Dashboard
     navigate('/app/dashboard');
   };
 
@@ -102,6 +119,59 @@ export const RegisterPage: React.FC = () => {
 
         {/* Register Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Optional Profile Picture */}
+          <div className="flex items-center gap-4 p-3.5 bg-white border border-surface-border rounded-2xl">
+            <input
+              ref={avatarInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleAvatarChange}
+              className="hidden"
+            />
+            <div className="relative shrink-0">
+              {avatar ? (
+                <>
+                  <img
+                    src={avatar}
+                    alt="รูปโปรไฟล์"
+                    className="w-16 h-16 rounded-2xl object-cover border border-brand-200"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setAvatar('')}
+                    className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-slate-800 hover:bg-red-600 text-white flex items-center justify-center"
+                    title="ลบรูปโปรไฟล์"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => avatarInputRef.current?.click()}
+                  className="w-16 h-16 rounded-2xl bg-brand-50 hover:bg-brand-100 text-brand-600 border border-dashed border-brand-300 flex items-center justify-center transition-colors"
+                >
+                  <Camera className="w-6 h-6" />
+                </button>
+              )}
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="text-xs md:text-sm font-semibold text-slate-800">
+                รูปโปรไฟล์ <span className="text-slate-400 font-normal">(ไม่บังคับ)</span>
+              </div>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                เลือกรูปจากแกลลอรี่เพื่อให้เพื่อนจำได้ง่ายขึ้น หรือค่อยเพิ่มทีหลังก็ได้
+              </p>
+              <button
+                type="button"
+                onClick={() => avatarInputRef.current?.click()}
+                className="mt-1.5 text-xs font-semibold text-brand-600 hover:text-brand-700"
+              >
+                {avatar ? 'เปลี่ยนรูปโปรไฟล์' : 'เลือกรูปจากแกลลอรี่'}
+              </button>
+            </div>
+          </div>
+
           {/* Full Name & Nickname Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -296,8 +366,8 @@ export const RegisterPage: React.FC = () => {
           </div>
 
           {/* Submit Button */}
-          <Button type="submit" variant="primary" fullWidth size="lg">
-            สร้างบัญชี
+          <Button type="submit" variant="primary" fullWidth size="lg" disabled={isSubmitting}>
+            {isSubmitting ? 'กำลังสร้างบัญชี...' : 'สร้างบัญชี'}
           </Button>
         </form>
 

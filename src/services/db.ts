@@ -235,9 +235,7 @@ class DatabaseService {
 
   public getUserTasks(userId: string): Task[] {
     const key = `dnflow_tasks_${userId}`;
-    const isDemo = userId === 'user-demo';
-    const fallback = isDemo ? INITIAL_TASKS : CLEAN_TASKS;
-    return this.getItem<Task[]>(key, fallback);
+    return this.getItem<Task[]>(key, CLEAN_TASKS);
   }
 
   public saveUserTasks(userId: string, tasks: Task[]): void {
@@ -251,9 +249,7 @@ class DatabaseService {
 
   public getUserGroups(userId: string): Group[] {
     const key = `dnflow_groups_${userId}`;
-    const isDemo = userId === 'user-demo';
-    const fallback = isDemo ? INITIAL_GROUPS : CLEAN_GROUPS;
-    return this.getItem<Group[]>(key, fallback);
+    return this.getItem<Group[]>(key, CLEAN_GROUPS);
   }
 
   public saveUserGroups(userId: string, groups: Group[]): void {
@@ -267,7 +263,7 @@ class DatabaseService {
 
   public getStudyWorks(): StudyWork[] {
     const key = 'dnflow_study_works';
-    return this.getItem<StudyWork[]>(key, INITIAL_STUDY_WORKS);
+    return this.getItem<StudyWork[]>(key, CLEAN_STUDY_WORKS);
   }
 
   public saveStudyWorks(works: StudyWork[]): void {

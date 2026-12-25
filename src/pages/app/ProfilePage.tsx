@@ -1,18 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
-  User,
   School,
-  GraduationCap,
   Mail,
   Edit3,
   Check,
-  Flame,
-  Sparkles,
-  Award,
-  BookOpen,
+  Camera,
+  Trash2,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Button } from '../../components/common/Button';
+import { compressImageFile } from '../../utils/image';
 
 export const ProfilePage: React.FC = () => {
   const { userProfile, userStats, updateProfile } = useApp();
@@ -24,7 +21,45 @@ export const ProfilePage: React.FC = () => {
   const [grade, setGrade] = useState(userProfile.grade);
   const [bio, setBio] = useState(userProfile.bio);
   const [learningGoal, setLearningGoal] = useState(userProfile.learningGoal);
+  const [avatar, setAvatar] = useState(userProfile.avatar);
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setName(userProfile.name);
+    setNickname(userProfile.nickname);
+    setSchool(userProfile.school);
+    setGrade(userProfile.grade);
+    setBio(userProfile.bio);
+    setLearningGoal(userProfile.learningGoal);
+    setAvatar(userProfile.avatar);
+  }, [userProfile]);
+
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadError('');
+    try {
+      const compressed = await compressImageFile(file, 320, 0.8);
+      setAvatar(compressed);
+      // Save immediately even when not in full edit mode!
+      updateProfile({ avatar: compressed });
+      setSavedSuccess(true);
+      setTimeout(() => setSavedSuccess(false), 2500);
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'ไม่สามารถอัปโหลดรูปโปรไฟล์ได้');
+    }
+    if (avatarInputRef.current) avatarInputRef.current.value = '';
+  };
+
+  const handleRemoveAvatar = () => {
+    setAvatar('');
+    updateProfile({ avatar: '' });
+    setSavedSuccess(true);
+    setTimeout(() => setSavedSuccess(false), 2500);
+  };
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,6 +70,7 @@ export const ProfilePage: React.FC = () => {
       grade,
       bio,
       learningGoal,
+      avatar,
     });
     setIsEditing(false);
     setSavedSuccess(true);
@@ -43,6 +79,14 @@ export const ProfilePage: React.FC = () => {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in duration-200">
+      <input
+        ref={avatarInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleAvatarUpload}
+        className="hidden"
+      />
+
       {/* Header Bar */}
       <div className="flex items-center justify-between">
         <div>
@@ -50,7 +94,7 @@ export const ProfilePage: React.FC = () => {
             โปรไฟล์ของฉัน
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            ข้อมูลนักเรียน เป้าหมายการเรียนรู้ และสถิติความก้าวหน้า
+            ข้อมูลนักเรียน รูปโปรไฟล์ เป้าหมายการเรียนรู้ และสถิติความก้าวหน้า
           </p>
         </div>
 
@@ -69,10 +113,57 @@ export const ProfilePage: React.FC = () => {
         </div>
       )}
 
+      {uploadError && (
+        <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs md:text-sm font-medium">
+          {uploadError}
+        </div>
+      )}
+
       {/* Profile Card */}
       <div className="bg-white border border-surface-border rounded-2xl p-6 md:p-8 shadow-sm">
         {isEditing ? (
           <form onSubmit={handleSave} className="space-y-4">
+            {/* Avatar Editor Row */}
+            <div className="flex items-center gap-4 pb-4 border-b border-surface-divider">
+              {avatar ? (
+                <img
+                  src={avatar}
+                  alt="รูปโปรไฟล์"
+                  className="w-20 h-20 rounded-2xl object-cover border-2 border-brand-200 shrink-0"
+                />
+              ) : (
+                <div className="w-20 h-20 rounded-2xl bg-brand-100 text-brand-700 font-bold text-2xl flex items-center justify-center border-2 border-brand-200 shrink-0">
+                  {(nickname || name || 'ฉัน').slice(0, 2)}
+                </div>
+              )}
+
+              <div className="space-y-2">
+                <div className="text-sm font-semibold text-slate-800">รูปโปรไฟล์</div>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => avatarInputRef.current?.click()}
+                  >
+                    <Camera className="w-4 h-4 text-brand-600" />
+                    <span>{avatar ? 'เปลี่ยนรูปโปรไฟล์' : 'อัปโหลดรูปโปรไฟล์'}</span>
+                  </Button>
+                  {avatar && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleRemoveAvatar}
+                    >
+                      <Trash2 className="w-4 h-4 text-red-500" />
+                      <span>ลบรูป</span>
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -162,8 +253,27 @@ export const ProfilePage: React.FC = () => {
           </form>
         ) : (
           <div className="flex flex-col md:flex-row items-start gap-6">
-            <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-brand-100 text-brand-700 font-bold text-2xl md:text-3xl flex items-center justify-center border-2 border-brand-200 shrink-0">
-              {(userProfile.nickname || userProfile.name || 'ฉัน').slice(0, 2)}
+            {/* Clickable Avatar with quick upload overlay */}
+            <div className="relative group shrink-0">
+              {userProfile.avatar ? (
+                <img
+                  src={userProfile.avatar}
+                  alt={userProfile.name || 'โปรไฟล์'}
+                  className="w-20 h-20 md:w-24 md:h-24 rounded-2xl object-cover border-2 border-brand-200"
+                />
+              ) : (
+                <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-brand-100 text-brand-700 font-bold text-2xl md:text-3xl flex items-center justify-center border-2 border-brand-200">
+                  {(userProfile.nickname || userProfile.name || 'ฉัน').slice(0, 2)}
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => avatarInputRef.current?.click()}
+                className="absolute -bottom-2 -right-2 w-8 h-8 rounded-xl bg-brand-600 hover:bg-brand-700 text-white shadow-md flex items-center justify-center transition-transform hover:scale-105"
+                title="เปลี่ยนรูปโปรไฟล์"
+              >
+                <Camera className="w-4 h-4" />
+              </button>
             </div>
 
             <div className="flex-1 space-y-4">
